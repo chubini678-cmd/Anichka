@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>ANICHKA — ადმინ პანელი</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Noto+Sans+Georgian:wght@300;400;500;600&family=Noto+Serif+Georgian:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="config.js?v=3"></script>
+  <style>
+    html, body {
+      background-color: #110E0D;
+      color: #F7F2EA;
+      font-family: "Noto Sans Georgian", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-serif-ka { font-family: "Noto Serif Georgian", Georgia, serif; }
+    .font-brand { font-family: "Cormorant Garamond", Georgia, serif; }
+    .hairline { border-color: rgba(216, 181, 124, 0.2); }
+  </style>
+</head>
+<body class="min-h-screen bg-[#110E0D] text-[#F7F2EA]">
+
+  <!-- Username + Password Login Gate -->
+  <section id="loginGate" class="min-h-screen flex items-center justify-center p-5">
+    <div class="w-full max-w-sm rounded-[26px] bg-[#191513] border hairline p-7 space-y-5">
+      <div class="text-center space-y-1.5">
+        <div class="w-12 h-12 rounded-full bg-[#D8B57C]/15 text-[#D8B57C] mx-auto flex items-center justify-center text-lg">🔒</div>
+        <div class="font-brand text-xl tracking-[0.22em] text-[#D8B57C] pt-1">ANICHKA</div>
+        <h1 class="font-serif-ka text-lg">ადმინ პანელი</h1>
+        <p class="text-xs text-[#ABA096]">შეიყვანეთ იუზერნეიმი და პაროლი</p>
+      </div>
+
+      <form id="loginForm" class="space-y-3.5">
+        <div>
+          <label for="usernameInput" class="block text-xs text-[#ABA096] mb-1.5">იუზერნეიმი</label>
+          <input id="usernameInput" type="text" autocomplete="username" placeholder="Username" required class="w-full rounded-xl bg-[#110E0D] border hairline px-4 py-3 text-sm focus:outline-none focus:border-[#D8B57C]" />
+        </div>
+
+        <div>
+          <label for="passwordInput" class="block text-xs text-[#ABA096] mb-1.5">პაროლი</label>
+          <div class="relative">
+            <input id="passwordInput" type="password" autocomplete="current-password" placeholder="••••••••" required class="w-full rounded-xl bg-[#110E0D] border hairline px-4 py-3 pr-16 text-sm focus:outline-none focus:border-[#D8B57C]" />
+            <button id="togglePassBtn" type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-[#ABA096] hover:text-[#F7F2EA]">ნახვა</button>
+          </div>
+        </div>
+
+        <p id="loginError" class="hidden text-xs text-red-300 bg-red-950/50 border border-red-800/50 rounded-xl px-3.5 py-2">არასწორი იუზერნეიმი ან პაროლი</p>
+
+        <button type="submit" class="w-full py-3.5 rounded-full bg-[#D8B57C] hover:bg-[#EED3A3] text-[#110E0D] text-sm font-medium transition-colors">
+          შესვლა
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Clean Private Gallery Admin -->
+  <div id="adminPanel" class="hidden max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-7">
+    <header class="flex items-center justify-between gap-3 border-b hairline pb-5">
+      <div>
+        <div class="font-brand text-lg tracking-[0.22em] text-[#D8B57C]">ANICHKA</div>
+        <h1 class="font-serif-ka text-xl sm:text-2xl mt-0.5">ნამუშევრების მართვა</h1>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="showTokenModalBtn" type="button" class="hidden px-3 py-2 rounded-full border hairline text-[11px] text-[#ABA096] hover:text-[#D8B57C]">პარამეტრი</button>
+        <a href="index.html" class="px-3.5 py-2 rounded-full border hairline text-xs text-[#F7F2EA] hover:bg-[#191513]">საიტი ↗</a>
+        <button id="logoutBtn" type="button" class="px-3.5 py-2 rounded-full border hairline text-xs text-[#ABA096] hover:text-red-300">გასვლა</button>
+      </div>
+    </header>
+
+    <!-- Token Setup Box (Automatically hidden once saved!) -->
+    <section id="githubTokenBox" class="hidden rounded-2xl bg-[#191513] border hairline p-5 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="text-xs font-medium text-[#D8B57C]">მოწყობილობის ერთჯერადი დაკავშირება</div>
+        <button id="hideTokenBoxBtn" type="button" class="hidden text-[11px] text-[#ABA096] hover:text-[#F7F2EA]">დახურვა</button>
+      </div>
+      <p class="text-[11px] text-[#ABA096]">ჩასვით წვდომის გასაღები ერთჯერადად — ამის შემდეგ ეს ველი დაიმალება.</p>
+      <div class="flex gap-2">
+        <input id="ghTokenInput" type="password" placeholder="ჩასვით გასაღები" class="flex-1 rounded-xl bg-[#110E0D] border hairline px-3.5 py-2.5 text-xs focus:outline-none focus:border-[#D8B57C]" />
+        <button id="saveGhTokenBtn" type="button" class="px-5 py-2.5 rounded-xl bg-[#D8B57C] text-[#110E0D] text-xs font-medium shrink-0 hover:bg-[#EED3A3]">შენახვა</button>
+      </div>
+    </section>
+
+    <!-- Direct Phone Upload Card -->
+    <section class="rounded-[24px] bg-[#191513] border hairline p-5 sm:p-7 space-y-5">
+      <h2 class="text-base font-medium">ახალი ფოტოს ატვირთვა</h2>
+
+      <form id="uploadForm" class="space-y-4">
+        <input id="fileInput" type="file" accept="image/*" multiple class="hidden" />
+        <label for="fileInput" class="block cursor-pointer rounded-2xl border-2 border-dashed border-[#D8B57C]/35 hover:border-[#D8B57C] bg-[#110E0D] p-7 text-center space-y-2 transition-colors">
+          <div class="w-11 h-11 rounded-full bg-[#D8B57C]/15 text-[#D8B57C] mx-auto flex items-center justify-center text-xl">↑</div>
+          <div class="text-sm font-medium">აირჩიე ფოტო ტელეფონიდან</div>
+          <div class="text-xs text-[#ABA096]">გალერეა ან კამერა · შეგიძლია რამდენიმე ფოტოს არჩევა</div>
+        </label>
+
+        <div id="previewWrap" class="hidden space-y-2">
+          <div class="flex items-center justify-between text-xs text-[#ABA096]">
+            <span id="previewCount"></span>
+            <button id="clearSelectedBtn" type="button" class="text-[#D8B57C] hover:underline">გასუფთავება</button>
+          </div>
+          <div id="previewGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="catSelect" class="block text-xs text-[#ABA096] mb-1.5">კატეგორია</label>
+            <select id="catSelect" class="w-full rounded-xl bg-[#110E0D] border hairline px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#D8B57C]">
+              <option value="festive">სადღესასწაულო</option>
+              <option value="evening">საღამოს ვარცხნილობა</option>
+              <option value="romantic">რომანტიკული / კლასიკური</option>
+              <option value="curls">კულულები / შეკრული</option>
+            </select>
+          </div>
+          <div>
+            <label for="titleInput" class="block text-xs text-[#ABA096] mb-1.5">წარწერა (სურვილისამებრ)</label>
+            <input id="titleInput" type="text" placeholder="მაგ: ჰოლივუდის ტალღები" class="w-full rounded-xl bg-[#110E0D] border hairline px-3.5 py-2.5 text-sm placeholder:text-[#ABA096]/45 focus:outline-none focus:border-[#D8B57C]" />
+          </div>
+        </div>
+
+        <p id="uploadErrorBox" class="hidden text-xs text-red-300 bg-red-950/60 border border-red-800/50 rounded-xl px-3.5 py-2.5 break-all"></p>
+        <button id="submitUploadBtn" type="submit" class="w-full py-3.5 rounded-full bg-[#D8B57C] hover:bg-[#EED3A3] text-[#110E0D] text-sm font-medium transition-colors">
+          გალერეაში გამოქვეყნება
+        </button>
+      </form>
+    </section>
+
+    <!-- Uploaded Works Grid -->
+    <section class="space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-medium">ატვირთული ფოტოები (<span id="worksCount">0</span>)</h2>
+        <span class="text-xs text-[#ABA096]">წაშლა 1 დაჭერით</span>
+      </div>
+      <div id="adminWorksGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5"></div>
+    </section>
+  </div>
+
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-[#D8B57C] text-[#110E0D] text-xs font-medium shadow-xl"></div>
+
+  <script>
+    const CFG = window.SALON_CONFIG || {
+      adminUsername: 'anichka3107',
+      adminPassword: 'Ann.3107',
+      githubOwner: '',
+      githubRepo: '',
+      githubBranch: 'main'
+    };
+    const GALLERY_STORAGE_KEY = 'maison_works_gallery_shared_v2';
+    const GH_TOKEN_KEY = 'maison_gh_pat_private_v1';
+    const SESSION_KEY = 'anichka_admin_logged_v1';
+    const CAT_LABELS = { festive: 'სადღესასწაულო', evening: 'საღამოს ვარცხნილობა', romantic: 'რომანტიკული / კლასიკური', curls: 'კულულები / შეკრული' };
+
+    let works = [];
+    let pendingFiles = [];
+    let toastTimer = null;
+
+    function getGhToken() {
+      try { return localStorage.getItem(GH_TOKEN_KEY) || ''; } catch (e) { return ''; }
+    }
+
+
+    function resolveRepoInfo() {
+      let owner = CFG.githubOwner || '';
+      let repo = CFG.githubRepo || '';
+      const host = window.location.hostname || '';
+      if (host.endsWith('.github.io')) {
+        owner = host.replace('.github.io', '');
+        const seg = (window.location.pathname || '').split('/').filter(Boolean)[0];
+        if (seg && !seg.endsWith('.html')) repo = seg;
+      }
+      return { owner, repo, branch: CFG.githubBranch || 'main' };
+    }
+
+    function isGithubMode() {
+      const info = resolveRepoInfo();
+      return Boolean(info.owner && info.repo && getGhToken());
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2500);
+    }
+
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('read_err'));
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('img_err'));
+          img.onload = () => {
+            const maxDim = 1200;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+            resolve({ dataUrl, base64: dataUrl.split(',')[1] });
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function ghRequest(path, options = {}) {
+      const token = getGhToken();
+      const info = resolveRepoInfo();
+      const url = `https://api.github.com/repos/${info.owner}/${info.repo}/contents/${path}`;
+      const method = (options.method || 'GET').toUpperCase();
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+        ...(method !== 'GET' ? { 'Content-Type': 'application/json' } : {}),
+        ...(options.headers || {})
+      };
+      return fetch(url, { ...options, cache: 'no-store', headers });
+    }
+
+    async function readGhError(res, step) {
+      let msg = '';
+      try { const j = await res.json(); msg = j.message || ''; } catch (e) {}
+      const _e = resolveRepoInfo();
+      return `${step} [${_e.owner}/${_e.repo}] (${res.status}${msg ? ': ' + msg : ''})`;
+    }
+
+    async function syncGalleryJsonToGithub(newWorks) {
+      const branch = CFG.githubBranch || 'main';
+      let sha = undefined;
+      const getRes = await ghRequest(`gallery.json?ref=${branch}&t=${Date.now()}`);
+      if (getRes.ok) {
+        const meta = await getRes.json();
+        sha = meta.sha;
+      }
+      const jsonStr = JSON.stringify(newWorks, null, 2);
+      const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
+      const putRes = await ghRequest('gallery.json', {
+        method: 'PUT',
+        body: JSON.stringify({
+          message: 'Update gallery.json',
+          content: encoded,
+          branch,
+          ...(sha ? { sha } : {})
+        })
+      });
+      if (!putRes.ok) throw new Error(await readGhError(putRes, 'gallery.json'));
+    }
+
+    async function loadWorks() {
+      const _ri = resolveRepoInfo();
+      if (_ri.owner && _ri.repo) {
+        try {
+          const info = resolveRepoInfo();
+          const res = await fetch(`https://raw.githubusercontent.com/${info.owner}/${info.repo}/${info.branch}/gallery.json?t=${Date.now()}`, { cache: 'no-store' });
+          if (res.ok) {
+            works = await res.json();
+            renderAdminGrid();
+            return;
+          }
+        } catch (e) {}
+      }
+      try {
+        const raw = localStorage.getItem(GALLERY_STORAGE_KEY);
+        works = raw ? JSON.parse(raw) : [];
+      } catch (e) { works = []; }
+      renderAdminGrid();
+    }
+
+    function saveLocalWorks() {
+      try { localStorage.setItem(GALLERY_STORAGE_KEY, JSON.stringify(works)); } catch (e) {}
+    }
+
+    async function uploadOneItem(item, category, title) {
+      const id = 'w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      if (isGithubMode()) {
+        const branch = CFG.githubBranch || 'main';
+        const filePath = `uploads/${id}.jpg`;
+        const upRes = await ghRequest(filePath, {
+          method: 'PUT',
+          body: JSON.stringify({ message: `Add photo ${id}`, content: item.base64, branch })
+        });
+        if (!upRes.ok) throw new Error(await readGhError(upRes, 'photo'));
+        const _u = resolveRepoInfo();
+        const publicUrl = `https://raw.githubusercontent.com/${_u.owner}/${_u.repo}/${branch}/${filePath}`;
+        return { id, title: title || CAT_LABELS[category], category, imageUrl: publicUrl, filePath };
+      }
+      return { id, title: title || CAT_LABELS[category], category, imageUrl: item.dataUrl };
+    }
+
+    async function deleteWork(work) {
+      const nextWorks = works.filter(w => w.id !== work.id);
+      if (isGithubMode()) {
+        try {
+          const branch = CFG.githubBranch || 'main';
+          if (work.filePath) {
+            const getRes = await ghRequest(`${work.filePath}?ref=${branch}`);
+            if (getRes.ok) {
+              const meta = await getRes.json();
+              await ghRequest(work.filePath, {
+                method: 'DELETE',
+                body: JSON.stringify({ message: `Delete ${work.id}`, sha: meta.sha, branch })
+              });
+            }
+          }
+          await syncGalleryJsonToGithub(nextWorks);
+        } catch (e) {
+          showToast('წაშლა ვერ მოხერხდა');
+          return;
+        }
+      }
+      works = nextWorks;
+      if (!isGithubMode()) saveLocalWorks();
+      renderAdminGrid();
+      showToast('ფოტო წაიშალა');
+    }
+
+    function renderAdminGrid() {
+      document.getElementById('worksCount').textContent = works.length;
+      const grid = document.getElementById('adminWorksGrid');
+      if (works.length === 0) {
+        grid.innerHTML = `<div class="col-span-full rounded-2xl border border-dashed border-[#D8B57C]/25 p-8 text-center text-xs text-[#ABA096]">ჯერ ფოტოები არ არის ატვირთული.</div>`;
+        return;
+      }
+      grid.innerHTML = works.map(w => `
+        <div class="relative rounded-2xl overflow-hidden bg-[#191513] border hairline">
+          <div class="aspect-[4/5] bg-black">
+            <img src="${w.imageUrl}" alt="${w.title || ''}" class="w-full h-full object-cover block" />
+          </div>
+          <div class="p-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[10px] text-[#D8B57C]">${CAT_LABELS[w.category] || 'ვარცხნილობა'}</div>
+              <div class="text-xs truncate mt-0.5">${w.title || 'ნამუშევარი'}</div>
+            </div>
+            <button type="button" data-del="${w.id}" class="px-2.5 py-1.5 rounded-lg bg-red-950/70 text-red-300 hover:bg-red-700 hover:text-white text-[11px] font-medium shrink-0 transition-colors">
+              წაშლა
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('[data-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = works.find(w => String(w.id) === String(btn.dataset.del));
+          if (target) deleteWork(target);
+        });
+      });
+    }
+
+    function renderPreviews() {
+      const wrap = document.getElementById('previewWrap');
+      const grid = document.getElementById('previewGrid');
+      if (!pendingFiles.length) {
+        wrap.classList.add('hidden');
+        grid.innerHTML = '';
+        return;
+      }
+      wrap.classList.remove('hidden');
+      document.getElementById('previewCount').textContent = `არჩეულია ${pendingFiles.length} ფოტო`;
+      grid.innerHTML = pendingFiles.map(f => `
+        <div class="aspect-square rounded-xl overflow-hidden border hairline">
+          <img src="${f.dataUrl}" alt="" class="w-full h-full object-cover" />
+        </div>
+      `).join('');
+    }
+
+    function updateTokenBoxVisibility(forceShow = false) {
+      const ghBox = document.getElementById('githubTokenBox');
+      const settingsBtn = document.getElementById('showTokenModalBtn');
+      const hideBtn = document.getElementById('hideTokenBoxBtn');
+
+      const _t = resolveRepoInfo();
+      if (!_t.owner || !_t.repo) {
+        ghBox.classList.add('hidden');
+        settingsBtn.classList.add('hidden');
+        return;
+      }
+
+      if (getGhToken() && !forceShow) {
+        ghBox.classList.add('hidden');
+        settingsBtn.classList.remove('hidden');
+      } else {
+        ghBox.classList.remove('hidden');
+        if (getGhToken()) {
+          hideBtn.classList.remove('hidden');
+          settingsBtn.classList.remove('hidden');
+        } else {
+          hideBtn.classList.add('hidden');
+          settingsBtn.classList.add('hidden');
+        }
+      }
+    }
+
+    function enterAdmin() {
+      document.getElementById('loginGate').classList.add('hidden');
+      document.getElementById('adminPanel').classList.remove('hidden');
+      updateTokenBoxVisibility(false);
+      loadWorks();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        if (sessionStorage.getItem(SESSION_KEY) === '1') enterAdmin();
+      } catch (e) {}
+
+      document.getElementById('togglePassBtn').addEventListener('click', () => {
+        const inp = document.getElementById('passwordInput');
+        const btn = document.getElementById('togglePassBtn');
+        if (inp.type === 'password') { inp.type = 'text'; btn.textContent = 'დამალვა'; }
+        else { inp.type = 'password'; btn.textContent = 'ნახვა'; }
+      });
+
+      document.getElementById('loginForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const user = document.getElementById('usernameInput').value.trim().toLowerCase();
+        const pass = document.getElementById('passwordInput').value;
+        const expectedUser = String(CFG.adminUsername || 'anichka3107').toLowerCase();
+        const expectedPass = String(CFG.adminPassword || 'Ann.3107');
+
+        if (user === expectedUser && pass === expectedPass) {
+          document.getElementById('loginError').classList.add('hidden');
+          try { sessionStorage.setItem(SESSION_KEY, '1'); } catch (ex) {}
+          enterAdmin();
+        } else {
+          document.getElementById('loginError').classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        try { sessionStorage.removeItem(SESSION_KEY); } catch (ex) {}
+        document.getElementById('passwordInput').value = '';
+        document.getElementById('adminPanel').classList.add('hidden');
+        document.getElementById('loginGate').classList.remove('hidden');
+      });
+
+      document.getElementById('showTokenModalBtn').addEventListener('click', () => updateTokenBoxVisibility(true));
+      document.getElementById('hideTokenBoxBtn').addEventListener('click', () => updateTokenBoxVisibility(false));
+
+      document.getElementById('saveGhTokenBtn').addEventListener('click', () => {
+        const val = document.getElementById('ghTokenInput').value.trim();
+        if (!val) return;
+        try { localStorage.setItem(GH_TOKEN_KEY, val); } catch (e) {}
+        document.getElementById('ghTokenInput').value = '';
+        updateTokenBoxVisibility(false);
+        showToast('დაკავშირება შენახულია');
+      });
+
+      document.getElementById('fileInput').addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []).filter(f => f.type.startsWith('image/'));
+        if (!files.length) return;
+        const compressed = await Promise.all(files.slice(0, 8).map(compressImage));
+        pendingFiles = pendingFiles.concat(compressed);
+        renderPreviews();
+      });
+
+      document.getElementById('clearSelectedBtn').addEventListener('click', () => {
+        pendingFiles = [];
+        document.getElementById('fileInput').value = '';
+        renderPreviews();
+      });
+
+      document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!pendingFiles.length) {
+          showToast('ჯერ აირჩიეთ ფოტო ტელეფონიდან');
+          return;
+        }
+        const btn = document.getElementById('submitUploadBtn');
+        btn.disabled = true;
+        btn.textContent = 'იტვირთება...';
+        document.getElementById('uploadErrorBox').classList.add('hidden');
+
+        const category = document.getElementById('catSelect').value;
+        const title = document.getElementById('titleInput').value.trim();
+
+        try {
+          const uploaded = [];
+          for (const item of pendingFiles) {
+            uploaded.push(await uploadOneItem(item, category, title));
+          }
+          const nextWorks = uploaded.concat(works);
+          if (isGithubMode()) {
+            await syncGalleryJsonToGithub(nextWorks);
+          } else {
+            saveLocalWorks();
+          }
+          works = nextWorks;
+          if (!isGithubMode()) saveLocalWorks();
+          pendingFiles = [];
+          document.getElementById('fileInput').value = '';
+          document.getElementById('titleInput').value = '';
+          renderPreviews();
+          renderAdminGrid();
+          showToast('ფოტო გამოქვეყნდა!');
+        } catch (err) {
+          const box = document.getElementById('uploadErrorBox');
+          box.textContent = 'ატვირთვის შეცდომა: ' + (err && err.message ? err.message : 'უცნობი შეცდომა');
+          box.classList.remove('hidden');
+          showToast('ატვირთვა ვერ მოხერხდა');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'გალერეაში გამოქვეყნება';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

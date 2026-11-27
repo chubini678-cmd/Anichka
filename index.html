@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="ka" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ANICHKA — ვარცხნილობების სტილისტი</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Noto+Sans+Georgian:wght@300;400;500;600&family=Noto+Serif+Georgian:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="config.js?v=3"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: '#110E0D',
+            stone: '#191513',
+            sand: '#2E2622',
+            ink: '#F7F2EA',
+            muted: '#ABA096',
+            gold: '#D8B57C',
+            'gold-dark': '#EED3A3'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      background-color: #110E0D;
+      background-image: radial-gradient(60% 45% at 75% 0%, rgba(216, 181, 124, 0.11) 0%, rgba(17, 14, 13, 0) 70%);
+      color: #F7F2EA;
+      font-family: "Noto Sans Georgian", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .font-serif-ka { font-family: "Noto Serif Georgian", Georgia, serif; }
+    .font-brand { font-family: "Cormorant Garamond", Georgia, serif; }
+    .glass-header {
+      background: rgba(17, 14, 13, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    @keyframes subtleZoom {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.06); }
+    }
+    .slide-zoom { animation: subtleZoom 5.5s ease-out forwards; }
+    .collage-tile img { transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+    .collage-tile:hover img { transform: scale(1.05); }
+    .slot-btn.selected { background-color: #D8B57C; color: #110E0D; border-color: #D8B57C; font-weight: 500; }
+    .modal-backdrop { background: rgba(6, 5, 5, 0.78); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  </style>
+</head>
+<body id="top" class="min-h-screen bg-ivory text-ink pb-20 md:pb-0 selection:bg-gold/25">
+
+  <!-- Clean Minimal Header -->
+  <header class="glass-header sticky top-0 z-40 border-b border-sand">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+      <a href="#top" class="flex flex-col leading-none">
+        <span id="brandLogoText" class="font-brand text-2xl sm:text-[26px] tracking-[0.22em] font-semibold text-ink">ANICHKA</span>
+        <span class="text-[10px] tracking-[0.14em] text-gold-dark mt-0.5">ვარცხნილობების სტილისტი</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-8 text-sm text-muted">
+        <a href="#collage" class="hover:text-ink transition-colors">ნამუშევრები</a>
+        <a href="#services" class="hover:text-ink transition-colors">მომსახურება</a>
+        <a href="#contact" class="hover:text-ink transition-colors">კონტაქტი</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <button id="myBookingNavBtn" type="button" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone border border-sand text-ink text-xs font-medium">
+          <span class="w-1.5 h-1.5 rounded-full bg-gold-dark"></span>
+          <span>ჯავშანი</span>
+        </button>
+        <button id="headerBookBtn" type="button" class="px-5 py-2.5 rounded-full bg-gold text-[#110E0D] text-xs sm:text-sm font-medium hover:bg-gold-dark transition-colors">
+          ჩაწერა
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Balanced Mobile-First + Desktop Editorial Split Hero -->
+    <section class="max-w-6xl mx-auto px-5 sm:px-8 pt-6 sm:pt-12 pb-14 sm:pb-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+
+        <!-- Slideshow Frame: FIRST on Mobile (order-1), Right side on Desktop (lg:order-2) -->
+        <div class="order-1 lg:order-2 lg:col-span-6">
+          <div id="slideshowStage" class="relative w-full aspect-[4/4.3] sm:aspect-[4/3.6] lg:aspect-[4/4.5] rounded-[28px] overflow-hidden bg-[#1A1513] border border-gold/25 shadow-[0_28px_70px_-28px_rgba(0,0,0,0.75)] select-none">
+            <!-- Top Progress Bars -->
+            <div id="slideProgressBars" class="absolute top-4 inset-x-5 z-30 flex gap-1.5"></div>
+
+            <!-- Counter & Pause -->
+            <div class="absolute top-8 inset-x-5 z-30 flex items-center justify-between">
+              <span id="slideBadge" class="px-3 py-1 rounded-full bg-[#110E0D]/70 backdrop-blur-md border border-gold/25 text-[11px] text-[#F7F2EA]">
+                თბილისი · საბურთალო
+              </span>
+              <div class="flex items-center gap-1.5">
+                <span id="slideCounter" class="px-2.5 py-1 rounded-full bg-[#110E0D]/70 backdrop-blur-md border border-gold/25 text-[11px] text-[#F7F2EA]">01 / 03</span>
+                <button id="toggleAutoplayBtn" type="button" aria-label="პაუზა" class="w-7 h-7 rounded-full bg-[#110E0D]/70 backdrop-blur-md border border-gold/25 text-[#F7F2EA] text-[9px] flex items-center justify-center hover:bg-gold-dark transition-colors">
+                  <span id="autoplayIcon">❚❚</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Slide Content -->
+            <div id="slideViewport" class="absolute inset-0 z-10 overflow-hidden"></div>
+
+            <!-- Arrows -->
+            <button id="prevSlideBtn" type="button" aria-label="წინა" class="absolute left-3 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-[#110E0D]/60 backdrop-blur-md border border-gold/25 text-[#F7F2EA] flex items-center justify-center hover:bg-gold-dark transition-colors">‹</button>
+            <button id="nextSlideBtn" type="button" aria-label="შემდეგი" class="absolute right-3 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-[#110E0D]/60 backdrop-blur-md border border-gold/25 text-[#F7F2EA] flex items-center justify-center hover:bg-gold-dark transition-colors">›</button>
+
+            <!-- Bottom Slide Caption -->
+            <div id="slideCaptionBar" class="absolute bottom-0 inset-x-0 z-20 p-5 sm:p-6 bg-gradient-to-t from-[#0D0A09]/95 via-[#0D0A09]/50 to-transparent text-[#F7F2EA]">
+              <div id="slideCaptionTitle" class="font-serif-ka text-base sm:text-lg leading-[1.5]">სადღესასწაულო და საღამოს ვარცხნილობები</div>
+              <div id="slideCaptionSub" class="text-xs text-[#D8B57C] mt-1">ინდივიდუალური სტილი · 90–120 ₾</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Editorial Copy: Second on Mobile (order-2), Left side on Desktop (lg:order-1) -->
+        <div class="order-2 lg:order-1 lg:col-span-6 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-stone border border-sand text-xs text-muted">
+            <span class="w-1.5 h-1.5 rounded-full bg-gold-dark"></span>
+            <span>თბილისი, საბურთალო · წინასწარი ჩაწერით</span>
+          </div>
+
+          <h1 class="font-serif-ka text-2xl sm:text-[30px] lg:text-[34px] leading-[1.58] font-normal text-ink">
+            ვარცხნილობა ნებისმიერი განსაკუთრებული დღისთვის
+          </h1>
+
+          <p class="text-sm sm:text-[15px] text-muted leading-[1.8] font-light max-w-md">
+            დახვეწილი, ელეგანტური და თანამედროვე ვარცხნილობები, რომლებიც თქვენს ინდივიდუალურ სტილს გაუსვამს ხაზს.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button id="heroBookBtn" type="button" class="px-7 py-3.5 rounded-full bg-gold text-[#110E0D] text-sm font-medium hover:bg-gold-dark transition-colors shadow-sm">
+              ვიზიტის დაჯავშნა
+            </button>
+            <a href="#collage" class="px-6 py-3.5 rounded-full border border-sand bg-ivory text-ink text-sm hover:bg-stone transition-colors">
+              ნამუშევრების ნახვა
+            </a>
+          </div>
+
+          <div class="pt-5 border-t border-sand grid grid-cols-2 gap-4 max-w-md text-xs sm:text-sm">
+            <div>
+              <div class="text-muted text-xs">ღირებულება</div>
+              <div class="text-ink font-medium mt-0.5">90–120 ლარი</div>
+            </div>
+            <div>
+              <div class="text-muted text-xs">ფორმატი</div>
+              <div class="text-ink font-medium mt-0.5">მხოლოდ ვარცხნილობები</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Randomized Portfolio Collage -->
+    <section id="collage" class="bg-stone/65 border-y border-sand py-14 sm:py-20">
+      <div class="max-w-6xl mx-auto px-5 sm:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div class="space-y-1.5">
+            <p class="text-xs tracking-[0.16em] uppercase text-gold-dark font-medium">პორტფოლიო</p>
+            <h2 class="font-serif-ka text-xl sm:text-2xl leading-[1.5] font-normal text-ink">ნამუშევრების კოლაჟი</h2>
+          </div>
+
+          <button id="shuffleCollageBtn" type="button" class="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2 rounded-full border border-sand bg-ivory text-xs text-muted hover:text-ink hover:border-ink transition-colors">
+            <span>↻</span>
+            <span>კოლაჟის განახლება</span>
+          </button>
+        </div>
+
+        <div id="collageGrid"></div>
+      </div>
+    </section>
+
+    <!-- Services & Pricing (4 Real Directions) -->
+    <section id="services" class="max-w-5xl mx-auto px-5 sm:px-8 py-14 sm:py-20">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div class="space-y-1.5">
+          <p class="text-xs tracking-[0.16em] uppercase text-gold-dark font-medium">მომსახურება</p>
+          <h2 class="font-serif-ka text-xl sm:text-2xl leading-[1.5] font-normal text-ink">ვარცხნილობები და ფასები</h2>
+        </div>
+        <p class="text-xs sm:text-sm text-muted font-light">
+          ღირებულება: <strong class="text-ink font-medium">90–120 ლარი</strong> (ვარცხნილობის სირთულის მიხედვით)
+        </p>
+      </div>
+
+      <div id="servicesList" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+
+      <div class="mt-6 rounded-2xl bg-stone border border-sand px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <p class="text-sm text-ink">გაალამაზეთ თქვენი განსაკუთრებული დღე ჩემთან ერთად</p>
+        <button id="midBookBtn" type="button" class="self-start sm:self-auto px-5 py-2 rounded-full bg-gold text-[#110E0D] text-xs font-medium hover:bg-gold-dark transition-colors">
+          ვიზიტის დაჯავშნა
+        </button>
+      </div>
+    </section>
+
+    <!-- Contact & Separate Salon Location -->
+    <section id="contact" class="max-w-5xl mx-auto px-5 sm:px-8 pb-16 sm:pb-24">
+      <div class="rounded-[28px] bg-[#191513] text-[#F7F2EA] border border-gold/25 p-7 sm:p-11 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+        <div class="md:col-span-7 space-y-5">
+          <div class="space-y-1.5">
+            <p class="text-xs tracking-[0.16em] uppercase text-gold">კონტაქტი და ლოკაცია</p>
+            <h2 class="font-serif-ka text-2xl sm:text-3xl font-normal text-[#F7F2EA]">პერსონალური მიღება</h2>
+          </div>
+
+          <div class="space-y-4 text-sm">
+            <div>
+              <div class="text-xs text-[#ABA096]">სტილისტი</div>
+              <div id="contactStylistName" class="text-[#F7F2EA] font-medium mt-0.5">ანიჩკა · ვარცხნილობების სტილისტი</div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-white/[0.06] border border-white/10 space-y-1">
+              <div class="text-[11px] text-gold">მიღების ადგილი (სალონი)</div>
+              <div id="contactSalonName" class="text-[#F7F2EA] font-medium">[სალონის დასახელება]</div>
+              <div id="contactAddress" class="text-xs text-[#ABA096]">თბილისი, საბურთალო · [ზუსტი მისამართი]</div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <div class="text-xs text-[#ABA096]">სამუშაო საათები</div>
+                <div id="contactHours" class="text-[#F7F2EA] mt-0.5 text-sm">ორშ – შაბ · 10:00 – 20:00</div>
+              </div>
+              <div>
+                <div class="text-xs text-[#ABA096]">ტელეფონი</div>
+                <div class="flex items-center gap-2.5 mt-0.5">
+                  <span id="salonPhoneText" class="text-[#F7F2EA] text-sm">+995 599 00 00 00</span>
+                  <button id="copyPhoneBtn" type="button" class="text-xs text-gold hover:underline underline-offset-4">კოპირება</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="md:col-span-5 rounded-2xl bg-white/[0.06] border border-white/10 p-6 sm:p-7 text-center space-y-4">
+          <div class="font-serif-ka text-xl text-[#F7F2EA]">მზად ხართ ჩაწერისთვის?</div>
+          <p class="text-xs text-[#ABA096] font-light leading-relaxed">
+            აირჩიეთ სასურველი ვარცხნილობა, დღე და დრო — შეტყობინება პირდაპირ სტილისტს მიუვა.
+          </p>
+          <button id="contactBookBtn" type="button" class="w-full py-3.5 rounded-full bg-gold text-[#110E0D] text-sm font-medium hover:bg-gold-dark transition-colors">
+            ვიზიტის დაჯავშნა
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-sand py-7">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted">
+      <div id="footerBrand" class="font-brand tracking-[0.22em] text-ink font-semibold text-base">ANICHKA</div>
+      <div>© 2026 · თბილისი, საბურთალო</div>
+      <a href="#top" class="hover:text-ink transition-colors">ზემოთ ↑</a>
+    </div>
+  </footer>
+
+  <!-- Mobile Sticky Bottom CTA -->
+  <div class="md:hidden fixed bottom-0 inset-x-0 z-40 glass-header border-t border-sand px-4 py-3 flex items-center justify-between gap-3">
+    <div class="text-xs leading-tight">
+      <div id="stickyStylistLabel" class="text-ink font-medium">ანიჩკა</div>
+      <div class="text-[11px] text-muted">თბილისი, საბურთალო · 90–120 ₾</div>
+    </div>
+    <button id="mobileStickyBookBtn" type="button" class="px-5 py-2.5 rounded-full bg-gold text-[#110E0D] text-xs font-medium">
+      ჩაწერა
+    </button>
+  </div>
+
+  <!-- Fullscreen Lightbox -->
+  <div id="lightboxModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="relative max-w-xl w-full bg-[#191513] rounded-[24px] overflow-hidden border border-gold/25 shadow-2xl">
+      <button id="closeLightboxBtn" type="button" aria-label="დახურვა" class="absolute top-3.5 right-3.5 z-10 w-9 h-9 rounded-full bg-[#110E0D]/80 text-[#F7F2EA] border border-gold/25 flex items-center justify-center hover:bg-gold-dark transition-colors">✕</button>
+      <div class="bg-black flex items-center justify-center max-h-[72vh] overflow-hidden">
+        <img id="lightboxImg" src="" alt="ვარცხნილობა" class="max-w-full max-h-[72vh] object-contain" />
+      </div>
+      <div class="p-5 flex items-center justify-between gap-4 text-[#F7F2EA]">
+        <div>
+          <div id="lightboxCat" class="text-xs text-gold"></div>
+          <div id="lightboxTitle" class="font-serif-ka text-lg mt-0.5"></div>
+        </div>
+        <button id="lightboxBookBtn" type="button" class="px-4 py-2 rounded-full bg-gold text-[#110E0D] text-xs font-medium shrink-0">ჩაწერა</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Booking Modal -->
+  <div id="bookingModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-ivory border border-sand rounded-[26px] w-full max-w-md overflow-hidden shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="px-6 pt-5 pb-4 flex items-center justify-between border-b border-sand">
+        <div>
+          <p class="text-xs text-gold-dark font-medium">პერსონალური ჩაწერა</p>
+          <h3 class="font-serif-ka text-xl text-ink mt-0.5">ვიზიტის დაჯავშნა</h3>
+        </div>
+        <button id="closeModalBtn" type="button" aria-label="დახურვა" class="w-9 h-9 rounded-full border border-sand text-muted hover:text-ink hover:bg-stone flex items-center justify-center">✕</button>
+      </div>
+
+      <form id="bookingForm" novalidate class="p-6 space-y-4">
+        <input id="hpWebsite" type="text" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+
+        <div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-stone border border-sand text-xs">
+          <span class="text-muted">სტილისტი</span>
+          <span id="modalStylistName" class="text-ink font-medium">ანიჩკა</span>
+        </div>
+
+        <div>
+          <label for="serviceSelect" class="block text-xs text-muted mb-1.5">ვარცხნილობის სტილი</label>
+          <select id="serviceSelect" required class="w-full rounded-xl border border-sand bg-[#191513] px-4 py-3 text-sm text-[#F7F2EA] focus:outline-none focus:border-ink"></select>
+        </div>
+
+        <div>
+          <label for="dateInput" class="block text-xs text-muted mb-1.5">სასურველი თარიღი</label>
+          <input id="dateInput" type="date" required class="w-full rounded-xl border border-sand bg-[#191513] px-4 py-3 text-sm text-[#F7F2EA] focus:outline-none focus:border-ink" />
+        </div>
+
+        <div>
+          <span class="block text-xs text-muted mb-2">თავისუფალი საათები</span>
+          <div id="timeSlots" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <div>
+          <label for="clientName" class="block text-xs text-muted mb-1.5">სახელი და გვარი</label>
+          <input id="clientName" type="text" required placeholder="თქვენი სახელი და გვარი" class="w-full rounded-xl border border-sand bg-[#191513] px-4 py-2.5 text-sm text-[#F7F2EA] placeholder:text-muted/45 focus:outline-none focus:border-ink" />
+        </div>
+
+        <div>
+          <label for="clientPhone" class="block text-xs text-muted mb-1.5">აქტიური მობილურის ნომერი</label>
+          <div class="flex items-center rounded-xl border border-sand bg-[#191513] overflow-hidden focus-within:border-ink">
+            <span class="px-3.5 py-2.5 text-xs text-muted bg-stone border-r border-sand select-none">+995</span>
+            <input id="clientPhone" type="tel" inputmode="numeric" maxlength="12" required placeholder="მობილურის ნომერი" class="w-full px-3.5 py-2.5 text-sm bg-transparent text-[#F7F2EA] placeholder:text-muted/45 focus:outline-none" />
+          </div>
+          <p class="text-[11px] text-muted mt-1.5">ვიზიტის დადასტურება დაკავშირდება მითითებულ ნომერთან.</p>
+        </div>
+
+        <p id="formError" class="hidden text-xs text-red-300 bg-red-950/60 border border-red-800/50 rounded-xl px-3.5 py-2.5"></p>
+
+        <button id="submitBookingBtn" type="submit" class="w-full py-3.5 rounded-full bg-gold text-[#110E0D] text-sm font-medium hover:bg-gold-dark transition-colors">
+          ჯავშნის დადასტურება
+        </button>
+      </form>
+
+      <div id="bookingConfirmation" class="hidden p-6 space-y-5 text-center">
+        <div class="w-12 h-12 rounded-full bg-stone text-gold-dark mx-auto flex items-center justify-center text-lg">✓</div>
+        <div>
+          <h4 class="font-serif-ka text-xl text-ink">ვიზიტი დაჯავშნილია</h4>
+          <p class="text-xs text-muted mt-1">მოთხოვნა გაეგზავნა სტილისტს.</p>
+        </div>
+        <div id="confirmationSummary" class="bg-stone rounded-2xl border border-sand p-4 text-left text-xs sm:text-sm space-y-2 text-ink"></div>
+        <div class="flex gap-2.5">
+          <button id="newBookingBtn" type="button" class="flex-1 py-2.5 rounded-full border border-sand text-xs text-ink hover:bg-stone">ახალი ჯავშანი</button>
+          <button id="cancelBookingBtn" type="button" class="flex-1 py-2.5 rounded-full border border-sand text-xs text-muted hover:text-red-700">გაუქმება</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-gold text-[#110E0D] text-xs font-medium shadow-xl"></div>
+
+  <script>
+    const CFG = window.SALON_CONFIG || {
+      stylistBrand: 'ANICHKA',
+      stylistName: 'ანიჩკა',
+      salonName: '[სალონის დასახელება]',
+      salonAddress: 'თბილისი, საბურთალო · [ზუსტი მისამართი]',
+      hours: 'ორშ – შაბ · 10:00 – 20:00',
+      phone: '+995 599 00 00 00',
+      telegramBotToken: '',
+      telegramChatId: '',
+      githubOwner: '',
+      githubRepo: '',
+      githubBranch: 'main'
+    };
+
+    const GALLERY_STORAGE_KEY = 'maison_works_gallery_shared_v2';
+    const BOOKING_STORAGE_KEY = 'maison_booking_shared_v2';
+    const COOLDOWN_KEY = 'anichka_last_booking_ts';
+
+    const DEFAULT_SLIDES = [
+      {
+        isTypographic: true,
+        bg: 'linear-gradient(145deg, #27211D 0%, #171412 100%)',
+        badge: 'სადღესასწაულო & საღამოს',
+        centerLabel: '01',
+        centerTitle: 'დახვეწილი ფორმა',
+        title: 'სადღესასწაულო და საღამოს ვარცხნილობები',
+        sub: '90–120 ₾ · თბილისი, საბურთალო'
+      },
+      {
+        isTypographic: true,
+        bg: 'linear-gradient(145deg, #2D251F 0%, #1B1714 100%)',
+        badge: 'რომანტიკული & კლასიკური',
+        centerLabel: '02',
+        centerTitle: 'ინდივიდუალური სტილი',
+        title: 'რომანტიკული და კლასიკური სტილი',
+        sub: 'ჰაეროვანი და ელეგანტური სილუეტი'
+      },
+      {
+        isTypographic: true,
+        bg: 'linear-gradient(145deg, #241F1C 0%, #151210 100%)',
+        badge: 'კულულები & შეკრული',
+        centerLabel: '03',
+        centerTitle: 'მდგრადი ფიქსაცია',
+        title: 'კულულები და შეკრული ვარცხნილობები',
+        sub: 'გაალამაზეთ თქვენი განსაკუთრებული დღე'
+      }
+    ];
+
+    const SERVICES = [
+      { id: 'srv-festive', num: '01', name: 'სადღესასწაულო ვარცხნილობები', desc: 'განსაკუთრებული დღეებისა და საზეიმო ღონისძიებებისთვის', price: '90–120' },
+      { id: 'srv-evening', num: '02', name: 'საღამოს ვარცხნილობები', desc: 'დახვეწილი, ელეგანტური და თანამედროვე ფორმები', price: '90–120' },
+      { id: 'srv-romantic', num: '03', name: 'რომანტიკული და კლასიკური სტილი', desc: 'ჰაეროვანი, ნაზი სილუეტი ინდივიდუალური ხაზგასმით', price: '90–120' },
+      { id: 'srv-curls', num: '04', name: 'კულულები და შეკრული ვარცხნილობები', desc: 'ბუნებრივი ტალღები, ლოკონები და ელეგანტური კოსები', price: '90–120' }
+    ];
+
+    const TIME_SLOTS = ['10:30', '12:00', '13:30', '15:00', '16:30', '18:00'];
+    const CAT_LABELS = { festive: 'სადღესასწაულო', evening: 'საღამოს ვარცხნილობა', romantic: 'რომანტიკული / კლასიკური', curls: 'კულულები / შეკრული' };
+
+    let works = [];
+    let slides = [];
+    let currentSlideIdx = 0;
+    let isAutoplay = true;
+    let slideTimer = null;
+    let selectedTime = '';
+    let currentBooking = null;
+    let toastTimer = null;
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function applyConfig() {
+      const brand = CFG.stylistBrand || 'ANICHKA';
+      const stylist = CFG.stylistName || 'ანიჩკა';
+      document.getElementById('brandLogoText').textContent = brand;
+      document.getElementById('footerBrand').textContent = brand;
+      document.getElementById('contactStylistName').textContent = `${stylist} · ვარცხნილობების სტილისტი`;
+      document.getElementById('stickyStylistLabel').textContent = stylist;
+      document.getElementById('modalStylistName').textContent = stylist;
+      document.getElementById('contactSalonName').textContent = CFG.salonName || '[სალონის დასახელება]';
+      document.getElementById('contactAddress').textContent = CFG.salonAddress || 'თბილისი, საბურთალო · [ზუსტი მისამართი]';
+      document.getElementById('contactHours').textContent = CFG.hours || 'ორშ – შაბ · 10:00 – 20:00';
+      document.getElementById('salonPhoneText').textContent = CFG.phone || '+995 599 00 00 00';
+    }
+
+    function formatGeorgianDateLabel(dateStr) {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const parts = dateStr.split('-').map(Number);
+      const target = new Date(parts[0], parts[1] - 1, parts[2]);
+      const diffDays = Math.round((target - today) / 86400000);
+      if (diffDays === 0) return `დღეს (${dateStr})`;
+      if (diffDays === 1) return `ხვალ (${dateStr})`;
+      if (diffDays === 2) return `ზეგ (${dateStr})`;
+      return dateStr;
+    }
+
+    function validateGeorgianMobileSilent(raw) {
+      const digits = raw.replace(/\D/g, '');
+      if (!/^5\d{8}$/.test(digits)) {
+        return { ok: false, error: 'გთხოვთ მიუთითოთ მოქმედი მობილურის ნომერი.' };
+      }
+      return { ok: true, formatted: `${digits.slice(0,3)} ${digits.slice(3,5)} ${digits.slice(5,7)} ${digits.slice(7,9)}` };
+    }
+
+    async function sendTelegramNotification(booking) {
+      if (!CFG.telegramBotToken || !CFG.telegramChatId) return false;
+      const dayLabel = formatGeorgianDateLabel(booking.date);
+      const text = [
+        `✨ ახალი ჩაწერა — ${CFG.stylistBrand || 'ANICHKA'}`,
+        ``,
+        `📅 სავარაუდო ვიზიტი: ${dayLabel} · ${booking.time}`,
+        `💇‍♀️ ვარცხნილობა: ${booking.serviceName} (${booking.price} ₾)`,
+        `👤 კლიენტი: ${booking.name}`,
+        `📞 მობილური: +995 ${booking.phone}`
+      ].join('\n');
+
+      try {
+        const res = await fetch(`https://api.telegram.org/bot${CFG.telegramBotToken}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: CFG.telegramChatId, text })
+        });
+        return res.ok;
+      } catch (e) { return false; }
+    }
+
+
+    function resolveRepoInfo() {
+      let owner = CFG.githubOwner || '';
+      let repo = CFG.githubRepo || '';
+      const host = window.location.hostname || '';
+      if (host.endsWith('.github.io')) {
+        owner = host.replace('.github.io', '');
+        const seg = (window.location.pathname || '').split('/').filter(Boolean)[0];
+        if (seg && !seg.endsWith('.html')) repo = seg;
+      }
+      return { owner, repo, branch: CFG.githubBranch || 'main' };
+    }
+
+    async function fetchWorks() {
+      const info = resolveRepoInfo();
+      if (info.owner && info.repo) {
+        try {
+          const res = await fetch(`https://raw.githubusercontent.com/${info.owner}/${info.repo}/${info.branch}/gallery.json?t=${Date.now()}`, { cache: 'no-store' });
+          if (res.ok) {
+            const items = await res.json();
+            if (Array.isArray(items) && items.length > 0) return items;
+          }
+        } catch (e) {}
+      }
+      try {
+        const res = await fetch(`gallery.json?t=${Date.now()}`);
+        if (res.ok) {
+          const items = await res.json();
+          if (Array.isArray(items) && items.length > 0) return items;
+        }
+      } catch (e) {}
+      try {
+        const raw = localStorage.getItem(GALLERY_STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return [];
+    }
+
+    function buildSlidesFromWorks() {
+      if (works.length > 0) {
+        slides = shuffleArray(works).slice(0, 6).map(w => ({
+          isTypographic: false,
+          imageUrl: w.imageUrl,
+          badge: CAT_LABELS[w.category] || 'ნამუშევარი',
+          title: w.title || 'საავტორო ვარცხნილობა',
+          sub: `${CFG.stylistName || 'ანიჩკა'} · 90–120 ₾`
+        }));
+      } else {
+        slides = DEFAULT_SLIDES;
+      }
+      currentSlideIdx = 0;
+      renderSlide();
+      startAutoplay();
+    }
+
+    function renderSlide() {
+      const slide = slides[currentSlideIdx];
+      const viewport = document.getElementById('slideViewport');
+      const bars = document.getElementById('slideProgressBars');
+
+      bars.innerHTML = slides.map((_, idx) => `
+        <div class="h-0.5 flex-1 rounded-full bg-white/25 overflow-hidden">
+          <div class="h-full transition-all duration-300 ${idx < currentSlideIdx ? 'w-full bg-ivory' : idx === currentSlideIdx ? 'w-full bg-gold' : 'w-0'}"></div>
+        </div>
+      `).join('');
+
+      document.getElementById('slideCounter').textContent =
+        `${String(currentSlideIdx + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+      document.getElementById('slideBadge').textContent = slide.badge;
+      document.getElementById('slideCaptionTitle').textContent = slide.title;
+      document.getElementById('slideCaptionSub').textContent = slide.sub;
+
+      if (slide.isTypographic) {
+        viewport.innerHTML = `
+          <div class="w-full h-full flex flex-col items-center justify-center p-8 text-center" style="background: ${slide.bg};">
+            <div class="w-24 h-24 rounded-full border border-gold/35 flex items-center justify-center mb-4">
+              <span class="font-brand text-3xl text-gold tracking-widest">${slide.centerLabel}</span>
+            </div>
+            <div class="font-serif-ka text-2xl text-[#F7F2EA]">${slide.centerTitle}</div>
+            <div class="w-10 h-px bg-gold/50 mt-4"></div>
+          </div>
+        `;
+      } else {
+        viewport.innerHTML = `<img src="${slide.imageUrl}" alt="${slide.title}" class="slide-zoom w-full h-full object-cover block" />`;
+      }
+    }
+
+    function nextSlide() { currentSlideIdx = (currentSlideIdx + 1) % slides.length; renderSlide(); }
+    function prevSlide() { currentSlideIdx = (currentSlideIdx - 1 + slides.length) % slides.length; renderSlide(); }
+    function startAutoplay() {
+      clearInterval(slideTimer);
+      if (!isAutoplay) return;
+      slideTimer = setInterval(nextSlide, 5000);
+    }
+
+    function renderCollage() {
+      const grid = document.getElementById('collageGrid');
+      if (works.length === 0) {
+        grid.innerHTML = `
+          <div class="rounded-[24px] border border-dashed border-sand bg-ivory p-10 sm:p-14 text-center space-y-2">
+            <div class="font-brand italic text-2xl text-gold-dark">ANICHKA Lookbook</div>
+            <p class="text-sm text-ink">ნამუშევრების კოლაჟი მალე განახლდება.</p>
+            <p class="text-xs text-muted font-light">ატვირთული ვარცხნილობები აქ ავტომატურად, რენდომ კოლაჟად განლაგდება.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const shuffled = shuffleArray(works);
+      grid.innerHTML = `
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-5 auto-rows-[185px] sm:auto-rows-[235px]">
+          ${shuffled.map((item, idx) => {
+            const spanClass =
+              idx % 5 === 0 ? 'col-span-2 row-span-2' :
+              idx % 5 === 3 ? 'col-span-2 row-span-1' : 'col-span-1 row-span-1';
+            return `
+              <button type="button" data-open-work="${item.id}" class="collage-tile group relative ${spanClass} rounded-2xl overflow-hidden bg-ink border border-sand text-left focus:outline-none">
+                <img src="${item.imageUrl}" alt="${item.title || 'ვარცხნილობა'}" class="w-full h-full object-cover block" />
+                <div class="absolute inset-0 bg-gradient-to-t from-[#0D0A09]/90 via-transparent to-transparent"></div>
+                <div class="absolute bottom-3 left-3 right-3 text-[#F7F2EA]">
+                  <div class="text-[10px] text-gold">${CAT_LABELS[item.category] || 'ვარცხნილობა'}</div>
+                  <div class="text-xs sm:text-sm font-medium truncate mt-0.5">${item.title || 'საავტორო ვარცხნილობა'}</div>
+                </div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      grid.querySelectorAll('[data-open-work]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const found = works.find(w => w.id === btn.dataset.openWork);
+          if (found) openLightbox(found);
+        });
+      });
+    }
+
+    function openLightbox(item) {
+      document.getElementById('lightboxImg').src = item.imageUrl;
+      document.getElementById('lightboxCat').textContent = CAT_LABELS[item.category] || 'ვარცხნილობა';
+      document.getElementById('lightboxTitle').textContent = item.title || 'საავტორო ვარცხნილობა';
+      document.getElementById('lightboxModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightboxModal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function renderServices() {
+      const container = document.getElementById('servicesList');
+      container.innerHTML = SERVICES.map(s => `
+        <div class="bg-ivory rounded-[22px] border border-sand p-6 flex flex-col justify-between gap-5 hover:border-gold transition-colors">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-brand text-lg text-gold-dark tracking-widest">${s.num}</span>
+              <span class="text-sm font-medium text-ink">${s.price} ₾</span>
+            </div>
+            <h3 class="font-serif-ka text-lg text-ink font-normal">${s.name}</h3>
+            <p class="text-xs sm:text-sm text-muted font-light leading-relaxed">${s.desc}</p>
+          </div>
+          <div class="pt-3 border-t border-sand flex items-center justify-between">
+            <span class="text-[11px] text-muted">სირთულის მიხედვით</span>
+            <button type="button" data-book="${s.id}" class="px-4 py-2 rounded-full bg-gold text-[#110E0D] text-xs font-medium hover:bg-gold-dark transition-colors">ჩაწერა</button>
+          </div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('[data-book]').forEach(btn => {
+        btn.addEventListener('click', () => openBookingModal(btn.dataset.book));
+      });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2500);
+    }
+
+    function populateBookingUI() {
+      const select = document.getElementById('serviceSelect');
+      select.innerHTML = `<option value="">აირჩიეთ სტილი...</option>` +
+        SERVICES.map(s => `<option value="${s.id}">${s.name} (${s.price} ₾)</option>`).join('');
+      renderTimeSlots();
+    }
+
+    function renderTimeSlots() {
+      const wrap = document.getElementById('timeSlots');
+      wrap.innerHTML = TIME_SLOTS.map(slot => `
+        <button type="button" data-slot="${slot}" class="slot-btn py-2 rounded-xl border border-sand bg-[#191513] text-xs text-[#F7F2EA] hover:border-ink transition-colors ${slot === selectedTime ? 'selected' : ''}">
+          ${slot}
+        </button>
+      `).join('');
+      wrap.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => { selectedTime = btn.dataset.slot; renderTimeSlots(); });
+      });
+    }
+
+    function loadBooking() {
+      try { const raw = localStorage.getItem(BOOKING_STORAGE_KEY); if (raw) currentBooking = JSON.parse(raw); } catch (e) {}
+      updateBookingBadge();
+    }
+
+    function saveBooking(b) {
+      currentBooking = b;
+      try {
+        if (b) localStorage.setItem(BOOKING_STORAGE_KEY, JSON.stringify(b));
+        else localStorage.removeItem(BOOKING_STORAGE_KEY);
+      } catch (e) {}
+      updateBookingBadge();
+    }
+
+    function updateBookingBadge() {
+      const btn = document.getElementById('myBookingNavBtn');
+      if (currentBooking) { btn.classList.remove('hidden'); btn.classList.add('inline-flex'); }
+      else { btn.classList.add('hidden'); btn.classList.remove('inline-flex'); }
+    }
+
+    function openBookingModal(serviceId = null, showSaved = false) {
+      const dateInput = document.getElementById('dateInput');
+      const today = new Date().toISOString().split('T')[0];
+      const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+      dateInput.min = today;
+      if (!dateInput.value) dateInput.value = tomorrow;
+      if (serviceId) document.getElementById('serviceSelect').value = serviceId;
+      document.getElementById('formError').classList.add('hidden');
+
+      if (showSaved && currentBooking) {
+        renderConfirmation();
+        document.getElementById('bookingForm').classList.add('hidden');
+        document.getElementById('bookingConfirmation').classList.remove('hidden');
+      } else {
+        document.getElementById('bookingForm').classList.remove('hidden');
+        document.getElementById('bookingConfirmation').classList.add('hidden');
+      }
+      document.getElementById('bookingModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeBookingModal() {
+      document.getElementById('bookingModal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function renderConfirmation() {
+      if (!currentBooking) return;
+      document.getElementById('confirmationSummary').innerHTML = `
+        <div class="flex justify-between"><span class="text-muted">სტილისტი:</span><span class="font-medium">${CFG.stylistName || 'ანიჩკა'}</span></div>
+        <div class="flex justify-between"><span class="text-muted">სალონი:</span><span>${CFG.salonName || '[სალონის დასახელება]'}</span></div>
+        <div class="flex justify-between"><span class="text-muted">ვარცხნილობა:</span><span>${currentBooking.serviceName}</span></div>
+        <div class="flex justify-between"><span class="text-muted">ვიზიტი:</span><span>${formatGeorgianDateLabel(currentBooking.date)} · ${currentBooking.time}</span></div>
+        <div class="flex justify-between"><span class="text-muted">მობილური:</span><span>+995 ${currentBooking.phone}</span></div>
+        <div class="flex justify-between pt-2 border-t border-sand"><span class="text-muted">ფასი:</span><span class="font-medium">${currentBooking.price} ₾</span></div>
+      `;
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      applyConfig();
+      loadBooking();
+      renderServices();
+      populateBookingUI();
+
+      works = await fetchWorks();
+      buildSlidesFromWorks();
+      renderCollage();
+
+      document.getElementById('nextSlideBtn').addEventListener('click', () => { nextSlide(); startAutoplay(); });
+      document.getElementById('prevSlideBtn').addEventListener('click', () => { prevSlide(); startAutoplay(); });
+      document.getElementById('toggleAutoplayBtn').addEventListener('click', () => {
+        isAutoplay = !isAutoplay;
+        document.getElementById('autoplayIcon').textContent = isAutoplay ? '❚❚' : '▶';
+        if (isAutoplay) startAutoplay(); else clearInterval(slideTimer);
+      });
+
+      let touchStartX = 0;
+      const stage = document.getElementById('slideshowStage');
+      stage.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].clientX; }, { passive: true });
+      stage.addEventListener('touchend', (e) => {
+        const diff = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(diff) > 40) { if (diff < 0) nextSlide(); else prevSlide(); startAutoplay(); }
+      }, { passive: true });
+
+      document.getElementById('shuffleCollageBtn').addEventListener('click', () => { renderCollage(); showToast('კოლაჟი განახლდა'); });
+
+      ['headerBookBtn', 'heroBookBtn', 'midBookBtn', 'contactBookBtn', 'mobileStickyBookBtn'].forEach(id => {
+        document.getElementById(id).addEventListener('click', () => openBookingModal());
+      });
+      document.getElementById('myBookingNavBtn').addEventListener('click', () => openBookingModal(null, true));
+      document.getElementById('closeModalBtn').addEventListener('click', closeBookingModal);
+      document.getElementById('closeLightboxBtn').addEventListener('click', closeLightbox);
+      document.getElementById('lightboxBookBtn').addEventListener('click', () => { closeLightbox(); openBookingModal(); });
+
+      document.getElementById('copyPhoneBtn').addEventListener('click', () => {
+        const text = CFG.phone || '+995 599 00 00 00';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('ნომერი დაკოპირდა')).catch(() => showToast(text));
+        } else { showToast(text); }
+      });
+
+      document.getElementById('clientPhone').addEventListener('input', (e) => {
+        e.target.value = e.target.value.replace(/[^\d\s]/g, '');
+      });
+
+      document.getElementById('bookingForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (document.getElementById('hpWebsite').value) return;
+        const err = document.getElementById('formError');
+        try {
+          const lastTs = Number(localStorage.getItem(COOLDOWN_KEY) || '0');
+          if (Date.now() - lastTs < 60000) {
+            err.textContent = 'გთხოვთ დაელოდოთ ერთ წუთს ახალი მოთხოვნის გაგზავნამდე.';
+            err.classList.remove('hidden');
+            return;
+          }
+        } catch (ex) {}
+
+        const sid = document.getElementById('serviceSelect').value;
+        const date = document.getElementById('dateInput').value;
+        const name = document.getElementById('clientName').value.trim();
+        const phoneRaw = document.getElementById('clientPhone').value.trim();
+
+        if (!sid || !date || !selectedTime || name.length < 2) {
+          err.textContent = 'გთხოვთ შეავსოთ ყველა ველი.';
+          err.classList.remove('hidden');
+          return;
+        }
+        const phoneCheck = validateGeorgianMobileSilent(phoneRaw);
+        if (!phoneCheck.ok) {
+          err.textContent = phoneCheck.error;
+          err.classList.remove('hidden');
+          return;
+        }
+
+        const srv = SERVICES.find(s => s.id === sid);
+        const btn = document.getElementById('submitBookingBtn');
+        btn.disabled = true;
+        btn.textContent = 'იგზავნება...';
+
+        const booking = { serviceName: srv.name, price: srv.price, date, time: selectedTime, name, phone: phoneCheck.formatted };
+        await sendTelegramNotification(booking);
+        saveBooking(booking);
+        try { localStorage.setItem(COOLDOWN_KEY, String(Date.now())); } catch (ex) {}
+
+        btn.disabled = false;
+        btn.textContent = 'ჯავშნის დადასტურება';
+        err.classList.add('hidden');
+        renderConfirmation();
+        document.getElementById('bookingForm').classList.add('hidden');
+        document.getElementById('bookingConfirmation').classList.remove('hidden');
+        showToast('ვიზიტი დაჯავშნილია');
+      });
+
+      document.getElementById('newBookingBtn').addEventListener('click', () => {
+        document.getElementById('bookingForm').classList.remove('hidden');
+        document.getElementById('bookingConfirmation').classList.add('hidden');
+      });
+      document.getElementById('cancelBookingBtn').addEventListener('click', () => {
+        saveBooking(null);
+        closeBookingModal();
+        showToast('ჯავშანი გაუქმდა');
+      });
+    });
+  </script>
+</body>
+</html>
