@@ -256,10 +256,20 @@
     }
 
     async function loadWorks() {
-      const _ri = resolveRepoInfo();
-      if (_ri.owner && _ri.repo) {
+      const info = resolveRepoInfo();
+      if (info.owner && info.repo) {
         try {
-          const info = resolveRepoInfo();
+          // Read directly from GitHub API (zero CDN delay — instant after upload/delete!)
+          const apiRes = await ghRequest(`gallery.json?ref=${info.branch}&t=${Date.now()}`);
+          if (apiRes.ok) {
+            const meta = await apiRes.json();
+            const rawJson = decodeURIComponent(escape(atob(meta.content.replace(/\n/g, ''))));
+            works = JSON.parse(rawJson);
+            renderAdminGrid();
+            return;
+          }
+        } catch (e) {}
+        try {
           const res = await fetch(`https://raw.githubusercontent.com/${info.owner}/${info.repo}/${info.branch}/gallery.json?t=${Date.now()}`, { cache: 'no-store' });
           if (res.ok) {
             works = await res.json();
